@@ -1,4 +1,4 @@
-# Monitorizarea Traficului (A)
+# Monitorizarea Traficului
 
 Sistem client-server în C pentru monitorizarea traficului rutier în timp real, raportarea incidentelor, notificarea dinamică a restricțiilor de viteză și distribuirea de informații către abonați (vreme, sport, combustibili).
 
