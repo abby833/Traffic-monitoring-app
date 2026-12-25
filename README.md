@@ -23,8 +23,7 @@ A client-server system written in C for real-time road traffic monitoring, incid
 │   └── protocol.c       # pack_frame, write_all, sendframe, try_extract_frame
 ├── extract_frame/
 │   ├── server.c         # Non-blocking TCP server using epoll
-│   ├── roads.h / .c     # Hash table for roads and active restrictions list
-│   └── client.c         # TCP client using poll with automatic speed updates
-├── info.txt             # Subscriber information (WEATHER, SPORTS, FUEL)
-├── roads.txt            # Streets and initial speed limits
-└── incidents.log        # Automatically generated log of reported incidents
+│   ├── roads.h / .c     # Hash table for roads and active restrictions list        
+├── signals/          
+    └── client.c         # TCP client using poll with automatic speed updates
+       
