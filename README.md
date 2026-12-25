@@ -1,30 +1,30 @@
-# Monitorizarea Traficului
+# Traffic Monitoring
 
-Sistem client-server în C pentru monitorizarea traficului rutier în timp real, raportarea incidentelor, notificarea dinamică a restricțiilor de viteză și distribuirea de informații către abonați (vreme, sport, combustibili).
+A client-server system written in C for real-time road traffic monitoring, incident reporting, dynamic speed limit notifications, and distributing information to subscribers (weather, sports, fuel prices).
 
-## Arhitectură și funcționalități
+## Architecture and Features
 
-* **Server concurent (I/O Multiplexing):** implementat single-threaded cu `epoll` și socket-uri non-blocking (`O_NONBLOCK`), cu buffer de trimitere per client (`send_buf` + `EPOLLOUT`) pentru a nu bloca pe clienți lenți.
-* **Client interactiv (`poll`):** monitorizează simultan tastatura (`STDIN_FILENO`) și socket-ul serverului, trimițând automat actualizări periodice de viteză (implicit la 60 de secunde).
-* **Protocol binar cu framing:** rezolvă fragmentarea și lipirea mesajelor TCP printr-un header fix de 5 octeți (`4 bytes lungime` în network byte order + `1 byte tip mesaj`) urmat de payload.
-* **Gestiunea străzilor și restricțiilor (`roads.h` / `roads.c`):**
-  * Stocare în hash table (funcție `djb2`, căutare `O(1)`).
-  * Listă dublu înlănțuită separată (`restricted_head`) pentru verificarea eficientă a expirării restricțiilor.
-  * Aplicare automată de restricții de viteză în caz de incident (`30 km/h`) sau blocaj detectat din viteza mașinilor (`20 km/h`) și revenire automată la limita normală după expirare.
-* **Abonamente (Publish-Subscribe):** gestionate pe biți (`SUB_WEATHER`, `SUB_SPORTS`, `SUB_FUEL`), cu trimitere imediată la abonare și notificări periodice din `info.txt`.
-* **Semnale și logging:** oprire curată pe `SIGINT`/`SIGTERM` (eliberare completă a memoriei), reîncărcare live a fișierelor de configurare pe `SIGHUP` și salvare a incidentelor cu timestamp în `incidents.log`.
+- **Concurrent Server (I/O Multiplexing):** single-threaded implementation using `epoll` and non-blocking sockets (`O_NONBLOCK`), with a per-client send buffer (`send_buf` + `EPOLLOUT`) to avoid blocking on slow clients.
+- **Interactive Client (`poll`):** simultaneously monitors keyboard input (`STDIN_FILENO`) and the server socket, automatically sending periodic speed updates (every 60 seconds by default).
+- **Binary Framed Protocol:** handles TCP message fragmentation and coalescing using a fixed 5-byte header (`4-byte length` in network byte order + `1-byte message type`) followed by the payload.
+- **Road and Restriction Management (`roads.h` / `roads.c`):**
+  - Stored in a hash table (`djb2` hash function, `O(1)` lookup).
+  - Separate doubly linked list (`restricted_head`) for efficiently checking expired restrictions.
+  - Automatic speed restrictions applied in case of an incident (`30 km/h`) or a traffic jam detected from vehicle speeds (`20 km/h`), with automatic reversion to the normal limit upon expiration.
+- **Subscriptions (Publish-Subscribe):** managed via bitmasks (`SUB_WEATHER`, `SUB_SPORTS`, `SUB_FUEL`), with immediate delivery upon subscribing and periodic updates from `info.txt`.
+- **Signals and Logging:** graceful shutdown on `SIGINT`/`SIGTERM` (full memory cleanup), live reloading of configuration files on `SIGHUP`, and timestamped incident logging to `incidents.log`.
 
-## Structura proiectului
+## Project Structure
 
 ```text
 .
 ├── traffic-monitor/
-│   ├── protocol.h       # Definirea tipurilor de mesaje și a framing-ului
+│   ├── protocol.h       # Message types and framing definitions
 │   └── protocol.c       # pack_frame, write_all, sendframe, try_extract_frame
 ├── extract_frame/
-│   ├── server.c         # Serverul TCP non-blocking cu epoll
-│   ├── roads.h / .c     # Hash table pentru străzi și lista de restricții active
-│   └── client.c         # Clientul TCP cu poll și update automat de viteză
-├── info.txt             # Informații pentru abonați (WEATHER, SPORTS, FUEL)
-├── roads.txt            # Străzi și limite de viteză inițiale
-└── incidents.log        # Jurnal generat automat cu incidentele raportate
+│   ├── server.c         # Non-blocking TCP server using epoll
+│   ├── roads.h / .c     # Hash table for roads and active restrictions list
+│   └── client.c         # TCP client using poll with automatic speed updates
+├── info.txt             # Subscriber information (WEATHER, SPORTS, FUEL)
+├── roads.txt            # Streets and initial speed limits
+└── incidents.log        # Automatically generated log of reported incidents
